@@ -2,6 +2,34 @@
 
 Tái lập kết quả [ImmortalTracker](https://github.com/ImmortalTracker/ImmortalTracker) trên tập val của nuScenes, các bước xử lý offline trên track sau khi tracking (không dùng mạng refine), và tái lập [CTRL](https://github.com/tusen-ai/SST) trên Waymo Open Dataset để so sánh với phương pháp đề xuất.
 
+```mermaid
+%%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 45}}}%%
+flowchart LR
+    DS("<b>Datasets</b><br/>nuScenes · 150 scenes<br/>Waymo · 8 segments")
+    DET("<b>Detection</b><br/>CenterPoint · FSD")
+    TRK("<b>Tracking</b><br/>ImmortalTracker")
+    OURS("<b>Track processing</b><br/><i>ours · no training</i><br/><br/>Track linking<br/>Shared size<br/>Heading-flip voting<br/>Position smoothing")
+    CTRL("<b>CTRL steps</b><br/><br/>Track extension<br/>Point cropping<br/>Refine<br/>Empty-box removal")
+    EVAL("<b>Evaluation</b><br/>AMOTA · AP/APH · MOTA")
+    VIS("<b>Visualization</b><br/>BEV + 5-camera videos")
+    ERR("<b>Error analysis</b><br/>per-box, CTRL vs ours")
+
+    DS --> DET --> TRK --> OURS --> CTRL --> EVAL
+    TRK -. "CTRL baseline" .-> CTRL
+    CTRL --> VIS
+    EVAL --> ERR
+
+    classDef box fill:#FFFFFF,stroke:#94A3B8,stroke-width:1.5px,color:#0F172A
+    classDef ours fill:#EFF6FF,stroke:#2563EB,stroke-width:3px,color:#1E3A8A
+    classDef side fill:#F8FAFC,stroke:#94A3B8,stroke-width:1.5px,color:#334155
+    class DS,DET,TRK,CTRL,EVAL box
+    class OURS ours
+    class VIS,ERR side
+    linkStyle 5 stroke:#EA580C,stroke-width:2px,color:#EA580C
+```
+
+Khối xanh là phần đề xuất, đặt giữa tracker và các bước sau tracker của CTRL. CTRL baseline đi thẳng từ tracker sang các bước của CTRL (mũi tên đứt nét màu cam), nên chênh lệch điểm giữa hai bản đến từ khối xanh.
+
 ## Kết quả chính
 
 Tái lập ImmortalTracker trên nuScenes val (150 scene), detection CenterPoint không flip, code gốc không sửa:
