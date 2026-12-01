@@ -163,7 +163,7 @@ def render():
         db.rectangle([0, 0, 150, 40], fill=(0, 0, 0)); db.text((8, 4), f't = {(t - t0) / 1e6:4.1f} s', fill=(255, 255, 255), font=F(26, True))
         img.paste(bev, (3 * cw, 0))
         dl = ImageDraw.Draw(img); ly = h1 + h2 + 40
-        dl.text((30, ly), {'ctrl': 'CTRL', 'ours': 'Bản đề xuất'}[p.name], fill=MAU[p.name], font=F(34, True))
+        dl.text((30, ly), {'ctrl': 'CTRL', 'ours': 'Bản cải tiến'}[p.name], fill=MAU[p.name], font=F(34, True))
         for n_, (txt, cc) in enumerate([('Xanh lá: GT (nhãn thật)', GREEN),
                                        (('Đỏ' if p.name == 'ctrl' else 'Xanh dương') + ': box của mô hình (score ≥ 0,3), kèm ID track', MAU[p.name]),
                                        ('BEV: nhìn từ trên xuống, xe tự lái = tam giác trắng, phía trước hướng lên trên', (200, 200, 200)),

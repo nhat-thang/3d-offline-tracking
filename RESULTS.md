@@ -175,11 +175,11 @@ Chấm theo cách của paper CTRL: metric detection AP/APH, ghép theo IoU 3D �
 | FSD (detector nền) | 82,79 / 82,31 | 75,13 / 74,69 | Table 4: 74,9 / 74,4 |
 | CTRL, Track TTA | 88,47 / 87,48 | 82,28 / 81,31 | Table 1: 82,3 / 81,3 |
 
-### 7.2 Chạy lại CTRL và phương pháp đề xuất, 8 chuỗi
+### 7.2 Chạy lại CTRL và phương pháp cải tiến, 8 chuỗi
 
-Cùng detection FSD, cùng ImmortalTracker-for-CTRL, cùng các bước track extension, refine (checkpoint của tác giả) và empty-box removal; phương pháp đề xuất chỉ thêm bước track linking + smoothing sau tracker, tham số giữ nguyên từ nuScenes (đổi đơn vị sang giây). Paper không báo cáo số trên tập con này.
+Cùng detection FSD, cùng ImmortalTracker-for-CTRL, cùng các bước track extension, refine (checkpoint của tác giả) và empty-box removal; phương pháp cải tiến chỉ thêm bước track linking + smoothing sau tracker, tham số giữ nguyên từ nuScenes (đổi đơn vị sang giây). Paper không báo cáo số trên tập con này.
 
-| Giai đoạn (L2 AP / APH) | CTRL | Đề xuất |
+| Giai đoạn (L2 AP / APH) | CTRL | Cải tiến |
 |---|---|---|
 | Sau tracker | 76,37 / 75,88 | 77,30 / 76,82 |
 | Sau kéo dài | 76,42 / 75,93 | 77,36 / 76,88 |
@@ -189,6 +189,6 @@ Cùng detection FSD, cùng ImmortalTracker-for-CTRL, cùng các bước track ex
 | Kết quả chính thức của tác giả, Track TTA | 84,51 / 83,46 | |
 
 - CTRL chạy lại thấp hơn kết quả chính thức 0,17 APH L2; so từng box: 98% box ghép được, lệch tâm median 2,5 cm, 98,7% box thuộc đúng track tương ứng.
-- Đề xuất hơn CTRL khoảng 0,8–0,95 APH L2 ở mọi giai đoạn. Bước track linking chỉ nối 3 cặp; phần tăng chủ yếu đến từ smoothing. So từng box GT sau refine: CTRL sai mà đề xuất đúng 874 box, ngược lại 363 box.
-- Metric tracking của Waymo (LEVEL_2, `waymo/eval_track.py`): MOTA sau tracker 65,71 (CTRL) và 66,56 (đề xuất); sau refine không TTA + empty-box removal 74,76 và **75,92**; CTRL Track TTA 76,73. Số lần ID switch chỉ 13–20 trên 44.497 box GT ở mọi cấu hình; phần chênh đến từ miss và false positive.
+- Bản cải tiến hơn CTRL khoảng 0,8–0,95 APH L2 ở mọi giai đoạn. Bước track linking chỉ nối 3 cặp; phần tăng chủ yếu đến từ smoothing. So từng box GT sau refine: CTRL sai mà bản cải tiến đúng 874 box, ngược lại 363 box.
+- Metric tracking của Waymo (LEVEL_2, `waymo/eval_track.py`): MOTA sau tracker 65,71 (CTRL) và 66,56 (cải tiến); sau refine không TTA + empty-box removal 74,76 và **75,92**; CTRL Track TTA 76,73. Số lần ID switch chỉ 13–20 trên 44.497 box GT ở mọi cấu hình; phần chênh đến từ miss và false positive.
 - Hạn chế: 8/202 chuỗi, chưa kiểm định thống kê, chưa tách đóng góp từng thành phần.

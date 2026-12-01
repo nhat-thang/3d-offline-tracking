@@ -1,4 +1,4 @@
-"""Tìm thời điểm cụ thể trong 2 scene mini (scene-0103, scene-0916) cho 3 điểm yếu mà các bước đề xuất nhắm tới:
+"""Tìm thời điểm cụ thể trong 2 scene mini (scene-0103, scene-0916) cho 3 điểm yếu mà các bước cải tiến nhắm tới:
  1) track bị cắt (vật GT chuyển sang track mới sau khi track cũ dừng) -> bước track linking; kiểm tra R1b có nối được không
  2) box heading flip > 90° hoặc kích thước nhảy trong cùng track -> bước smoothing
  3) track hiện (qua threshold) mà không bám vật nào / vật thật mà track bị ẩn (dưới threshold) -> bước chấm lại độ tin cậy

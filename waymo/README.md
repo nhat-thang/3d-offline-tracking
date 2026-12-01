@@ -1,4 +1,4 @@
-# Waymo: tái lập CTRL và chạy phương pháp đề xuất
+# Waymo: tái lập CTRL và chạy phương pháp cải tiến
 
 Kết quả và phân tích: [`offline/notes/03_waymo_tai_lap_ctrl.md`](../offline/notes/03_waymo_tai_lap_ctrl.md). Metric: [`docs/tracking_metrics.md`](../docs/tracking_metrics.md), mục 8.
 
@@ -30,8 +30,8 @@ Dữ liệu Waymo Open Dataset dùng theo giấy phép phi thương mại; dữ 
 | 10b | `tools/waymo_10b_tta_xoa_rong.bat` | Chỉ chạy refine Track TTA và empty-box removal |
 | 11 | `tools/waymo_11_cham_subset.bat` → `eval_subset.sh` | Chấm mọi kết quả trên các chuỗi trong `subset8.txt` |
 | 12 | `tools/waymo_12_so_box.bat` → `compare_boxes.py` | So từng box của bản chạy lại với kết quả chính thức |
-| 13 | `tools/waymo_13_ban_de_xuat.bat` → `run_ours_refine.sh`, `eval_ours.sh` | Bước C: đưa kết quả của phương pháp đề xuất qua kéo dài, point cropping, refine CTRL, empty-box removal; chấm cả hai bản ở từng giai đoạn |
-| 14 | `tools/waymo_14_cham_tracking.bat` → `eval_track.sh`, `eval_track.py` | Chấm metric tracking của Waymo (MOTA, MOTP, miss, ID switch, false positive) cho CTRL và phương pháp đề xuất |
+| 13 | `tools/waymo_13_ban_cai_tien.bat` → `run_ours_refine.sh`, `eval_ours.sh` | Bước C: đưa kết quả của phương pháp cải tiến qua kéo dài, point cropping, refine CTRL, empty-box removal; chấm cả hai bản ở từng giai đoạn |
+| 14 | `tools/waymo_14_cham_tracking.bat` → `eval_track.sh`, `eval_track.py` | Chấm metric tracking của Waymo (MOTA, MOTP, miss, ID switch, false positive) cho CTRL và phương pháp cải tiến |
 
 `ours.bin` dùng ở bước 13 được tạo bằng `ours_waymo.py` (cần numpy, scipy, pandas và file proto Waymo):
 

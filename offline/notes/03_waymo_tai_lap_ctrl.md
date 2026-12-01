@@ -1,11 +1,11 @@
-# Tái lập CTRL và chạy phương pháp đề xuất trên Waymo Open Dataset
+# Tái lập CTRL và chạy phương pháp cải tiến trên Waymo Open Dataset
 
 ## Mục tiêu
 
 Paper CTRL (arXiv 2304.12315) chỉ báo cáo kết quả trên Waymo Open Dataset và chấm theo IoU 3D, nên phần tái lập trước đây trên nuScenes chưa đối chiếu trực tiếp được với paper. Phần này làm hai việc trên Waymo, tập validation, lớp vehicle:
 
 1. Kiểm chứng code và kết quả của CTRL bằng kết quả và checkpoint công bố của tác giả. Chỉ chạy inference, không train lại.
-2. Chạy phương pháp đề xuất (track linking + smoothing cả track) trên cùng dữ liệu và so sánh với CTRL.
+2. Chạy phương pháp cải tiến (track linking + smoothing cả track) trên cùng dữ liệu và so sánh với CTRL.
 
 Metric dùng trong phần này (AP/APH, LEVEL_1/LEVEL_2, IoU 3D) được giải thích ở [`docs/tracking_metrics.md`](../../docs/tracking_metrics.md), mục 8. Cách chạy từng bước: [`waymo/README.md`](../../waymo/README.md).
 
@@ -114,7 +114,7 @@ Chấm vehicle trên đúng 8 chuỗi (GT: 37.050 box L1, 7.447 box L2, bỏ 4.1
 - Phân loại dùng luật heuristic (khoảng cách, IoU, số frame), mỗi box chỉ gán một nguyên nhân theo thứ tự ưu tiên; dùng để thấy xu hướng.
 - Ảnh từng ca: `waymo/viz_ctrl_cases.py`, xuất ra `offline/results/waymo/subset8/loi_ctrl/anh/index.html` (không đưa lên git).
 
-## Bước C: phương pháp đề xuất trên Waymo (8 chuỗi)
+## Bước C: phương pháp cải tiến trên Waymo (8 chuỗi)
 
 `waymo/ours_waymo.py` chuyển Ours_v2 (track linking hai chiều + smoothing cả track với luật heading flip `vote`) sang Waymo:
 
@@ -125,7 +125,7 @@ Chấm vehicle trên đúng 8 chuỗi (GT: 37.050 box L1, 7.447 box L2, bỏ 4.1
 
 Vehicle L2 AP / APH trên 8 chuỗi:
 
-| Giai đoạn | CTRL | Đề xuất | Chênh APH |
+| Giai đoạn | CTRL | Cải tiến | Chênh APH |
 |---|---|---|---|
 | Sau tracker | 76,37 / 75,88 | 77,30 / 76,82 | +0,94 |
 | Sau kéo dài | 76,42 / 75,93 | 77,36 / 76,88 | +0,95 |
@@ -133,8 +133,8 @@ Vehicle L2 AP / APH trên 8 chuỗi:
 | Sau empty-box removal | 83,25 / 82,53 | 84,06 / 83,42 | +0,89 |
 
 - Bước track linking chỉ nối được 3 cặp, vì tracker của CTRL giữ track lâu; phần tăng chủ yếu đến từ smoothing (kích thước chung, heading-flip fix 1.719 box, position smoothing).
-- So từng box GT với CTRL sau refine: CTRL sai mà đề xuất đúng 874 box; CTRL đúng mà đề xuất sai 363 box. Phần sửa được nhiều nhất thuộc nhóm "refine cho box sai" (405) và "box đầu vào ngược hướng" (228). Nhiều ca sửa được là box có IoU sát threshold 0,7.
-- So với CTRL có Track TTA trên cùng 8 chuỗi (83,29 khi chạy lại, 83,46 kết quả chính thức), bản đề xuất không TTA đạt mức tương đương.
+- So từng box GT với CTRL sau refine: CTRL sai mà bản cải tiến đúng 874 box; CTRL đúng mà bản cải tiến sai 363 box. Phần sửa được nhiều nhất thuộc nhóm "refine cho box sai" (405) và "box đầu vào ngược hướng" (228). Nhiều ca sửa được là box có IoU sát threshold 0,7.
+- So với CTRL có Track TTA trên cùng 8 chuỗi (83,29 khi chạy lại, 83,46 kết quả chính thức), bản cải tiến không TTA đạt mức tương đương.
 
 ### Metric tracking của Waymo (8 chuỗi)
 
@@ -143,14 +143,14 @@ Vehicle L2 AP / APH trên 8 chuỗi:
 | Kết quả (vehicle, LEVEL_2) | MOTA ↑ | MOTP ↓ (1 − IoU) | Miss | ID switch | False positive |
 |---|---|---|---|---|---|
 | CTRL, sau tracker | 65,71 | 0,1555 | 11.110 | 20 | 4.126 |
-| Đề xuất, sau tracker | 66,56 | 0,1518 | 10.924 | 16 | 3.940 |
+| Cải tiến, sau tracker | 66,56 | 0,1518 | 10.924 | 16 | 3.940 |
 | CTRL, refine không TTA + empty-box removal | 74,76 | 0,1396 | 7.765 | 13 | 3.454 |
-| Đề xuất, refine không TTA + empty-box removal | **75,92** | 0,1405 | 7.406 | 13 | 3.295 |
+| Cải tiến, refine không TTA + empty-box removal | **75,92** | 0,1405 | 7.406 | 13 | 3.295 |
 | CTRL, refine Track TTA + empty-box removal | 76,73 | 0,1399 | 7.181 | 13 | 3.162 |
 | CTRL, kết quả chính thức của tác giả | 76,79 | 0,1401 | 7.110 | 124 | 3.092 |
 
 - Số lần ID switch rất nhỏ ở mọi cấu hình (13–20 trên 44.497 box GT, khoảng 0,03–0,05%): trên Waymo, lỗi tracking chủ yếu là miss và false positive ở threshold IoU 0,7, không phải ID switch.
-- Đề xuất hơn CTRL 0,85 MOTA sau tracker và 1,16 MOTA sau refine, chủ yếu nhờ giảm miss và false positive (box đủ chính xác để vượt threshold IoU); số ID switch gần như không đổi, phù hợp với việc bước track linking chỉ nối 3 cặp.
+- Bản cải tiến hơn CTRL 0,85 MOTA sau tracker và 1,16 MOTA sau refine, chủ yếu nhờ giảm miss và false positive (box đủ chính xác để vượt threshold IoU); số ID switch gần như không đổi, phù hợp với việc bước track linking chỉ nối 3 cặp.
 - Kết quả chính thức của tác giả có 124 lần ID switch, nhiều hơn hẳn bản chạy lại (13); nguyên nhân chưa rõ (có thể khác cách gán ID khi tạo file kết quả).
 
 Hạn chế: mới 8 chuỗi, chưa kiểm định thống kê; chưa tách đóng góp của từng thành phần smoothing; chưa có bước gộp track trùng.

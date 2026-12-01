@@ -1,6 +1,6 @@
 # 3D offline tracking trên nuScenes và Waymo
 
-Tái lập kết quả [ImmortalTracker](https://github.com/ImmortalTracker/ImmortalTracker) trên tập val của nuScenes, các bước xử lý offline trên track sau khi tracking (không dùng mạng refine), và tái lập [CTRL](https://github.com/tusen-ai/SST) trên Waymo Open Dataset để so sánh với phương pháp đề xuất.
+Tái lập kết quả [ImmortalTracker](https://github.com/ImmortalTracker/ImmortalTracker) trên tập val của nuScenes, các bước xử lý offline trên track sau khi tracking (không dùng mạng refine), và tái lập [CTRL](https://github.com/tusen-ai/SST) trên Waymo Open Dataset để so sánh với phương pháp cải tiến.
 
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "nodeSpacing": 40, "rankSpacing": 45}}}%%
@@ -28,7 +28,7 @@ flowchart LR
     linkStyle 5 stroke:#EA580C,stroke-width:2px,color:#EA580C
 ```
 
-Khối xanh là phần đề xuất, đặt giữa tracker và các bước sau tracker của CTRL. CTRL baseline đi thẳng từ tracker sang các bước của CTRL (mũi tên đứt nét màu cam), nên chênh lệch điểm giữa hai bản đến từ khối xanh.
+Khối xanh là phần cải tiến so với paper, đặt giữa tracker và các bước sau tracker của CTRL. CTRL baseline đi thẳng từ tracker sang các bước của CTRL (mũi tên đứt nét màu cam), nên chênh lệch điểm giữa hai bản đến từ khối xanh.
 
 ## Kết quả chính
 
@@ -72,7 +72,7 @@ Bảng đầy đủ và phân tích: [`RESULTS.md`](RESULTS.md), [`offline/notes
 │   └── compare_paper.py   in bảng so với paper từ metrics_summary.json
 ├── baseline_B0/           kết quả tái lập dùng làm mốc B0 (metric, log, md5 file detection)
 ├── offline/               các bước xử lý offline trên track, xem offline/README.md
-├── waymo/                 tái lập CTRL và chạy phương pháp đề xuất trên Waymo, xem waymo/README.md
+├── waymo/                 tái lập CTRL và chạy phương pháp cải tiến trên Waymo, xem waymo/README.md
 ├── tools/                 file .bat chạy các bước trong Docker trên Windows
 ├── docs/                  tài liệu
 └── RESULTS.md             bảng kết quả

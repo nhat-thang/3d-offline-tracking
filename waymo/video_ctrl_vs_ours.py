@@ -32,7 +32,7 @@ os.makedirs(p.out, exist_ok=True)
 D2R = np.pi / 180
 L = lambda n: Source(os.path.join(p.npz, f'boxes_{n}.npz'))
 ctxs = list(np.load(os.path.join(p.npz, 'contexts.npy')))
-TEN = {'ctrl': 'CTRL (refine không TTA + empty-box removal)', 'ours': 'Bản đề xuất (track linking + smoothing → refine CTRL không TTA + empty-box removal)'}
+TEN = {'ctrl': 'CTRL (refine không TTA + empty-box removal)', 'ours': 'Bản cải tiến (track linking + smoothing → refine CTRL không TTA + empty-box removal)'}
 MAU = {'ctrl': '#d62728', 'ours': '#1f77b4'}
 
 
@@ -117,12 +117,12 @@ def plan():
         cs['video_events_s'] = [[round(a, 1), round(b + 1 / p.fps, 1)] for a, b in segs]
     json.dump(dict(fps=p.fps, card_frames=p.card_frames, cases=chosen, timeline=timeline), open(os.path.join(p.out, 'plan.json'), 'w'), indent=1)
 
-    TIEU = {'sua_duoc': 'Bản đề xuất sửa được lỗi của CTRL', 'sua_duoc_dien_hinh': 'Bản đề xuất sửa được lỗi của CTRL (ca điển hình, sát threshold IoU 0,7)',
-            'lam_sai': 'Bản đề xuất làm sai chỗ CTRL đúng'}
-    lines = ['# Mốc thời gian video so sánh CTRL và bản đề xuất', '',
+    TIEU = {'sua_duoc': 'Bản cải tiến sửa được lỗi của CTRL', 'sua_duoc_dien_hinh': 'Bản cải tiến sửa được lỗi của CTRL (ca điển hình, sát threshold IoU 0,7)',
+            'lam_sai': 'Bản cải tiến làm sai chỗ CTRL đúng'}
+    lines = ['# Mốc thời gian video so sánh CTRL và bản cải tiến', '',
              f'Hai video `video_ctrl.mp4` và `video_ours.mp4` có cùng dòng thời gian ({len(timeline) / p.fps:.1f} s, {p.fps} khung/giây, '
              'mỗi khung là một frame LiDAR 0,1 s). Đúng = IoU 3D với GT ≥ 0,7 và heading error < 30°.', '',
-             '| Ca | Bắt đầu (giây video) | Loại | Cảnh | Đoạn sự kiện (giây video) | IoU CTRL → bản đề xuất (trung bình trên đoạn sự kiện) |',
+             '| Ca | Bắt đầu (giây video) | Loại | Cảnh | Đoạn sự kiện (giây video) | IoU CTRL → bản cải tiến (trung bình trên đoạn sự kiện) |',
              '|---|---|---|---|---|---|']
     for n, cs in enumerate(chosen):
         evk = [k for k, f in enumerate(cs['frames']) if ((not f['okc'] and f['okx']) if cs['kind'] != 'lam_sai' else (f['okc'] and not f['okx']))]
@@ -152,8 +152,8 @@ def render(name):
         if cs['kind'] != 'lam_sai' and not f['okc'] and f['okx']: bar.append('#2ca02c')
         elif cs['kind'] == 'lam_sai' and f['okc'] and not f['okx']: bar.append('#d62728')
         else: bar.append('#e8e8e8')
-    TIEU = {'sua_duoc': 'Bản đề xuất sửa được lỗi của CTRL', 'sua_duoc_dien_hinh': 'Bản đề xuất sửa được lỗi của CTRL (điển hình, sát threshold IoU 0,7)',
-            'lam_sai': 'Bản đề xuất làm sai chỗ CTRL đúng'}
+    TIEU = {'sua_duoc': 'Bản cải tiến sửa được lỗi của CTRL', 'sua_duoc_dien_hinh': 'Bản cải tiến sửa được lỗi của CTRL (điển hình, sát threshold IoU 0,7)',
+            'lam_sai': 'Bản cải tiến làm sai chỗ CTRL đúng'}
     for fi in range(N):
         if fi % nparts != i0: continue
         fn = os.path.join(od, f'{fi:05d}.png')
@@ -166,7 +166,7 @@ def render(name):
         for k, col in enumerate(bar): axb.add_patch(Rectangle((k / pl['fps'], 0), 1 / pl['fps'], 1, color=col, lw=0))
         axb.axvline(fi / pl['fps'], color='k', lw=2); axb.set_xlim(0, T); axb.set_ylim(0, 1); axb.set_yticks([])
         axb.set_xticks(np.arange(0, T + 0.01, 5)); axb.tick_params(labelsize=7)
-        axb.set_title('xanh = đoạn bản đề xuất sửa được lỗi của CTRL, đỏ = đoạn bản đề xuất làm sai, xám = thẻ tiêu đề; vạch đen = vị trí hiện tại (giây)',
+        axb.set_title('xanh = đoạn bản cải tiến sửa được lỗi của CTRL, đỏ = đoạn bản cải tiến làm sai, xám = thẻ tiêu đề; vạch đen = vị trí hiện tại (giây)',
                       fontsize=7, loc='left')
         if 'card' in e:
             cs = cases[e['card']]; ax = fig.add_subplot(gs[0, :]); ax.axis('off')
@@ -214,7 +214,7 @@ def render(name):
             elif f['okc'] and not f['okx']: axt.text(0.02, 0.13, 'SAI (CTRL ĐÚNG Ở FRAME NÀY)', fontsize=15, color='white', fontweight='bold', bbox=dict(fc='#d62728', ec='none', pad=8))
         else:
             if not f['okc']: axt.text(0.02, 0.13, 'CTRL SAI Ở FRAME NÀY', fontsize=17, color='white', fontweight='bold', bbox=dict(fc='#d62728', ec='none', pad=8))
-        axt.text(0.02, 0.04, 'Xanh lá: GT (xe đang xét đậm)   ' + ('Đỏ: CTRL' if name == 'ctrl' else 'Xanh dương: bản đề xuất') + '   Xám: điểm LiDAR',
+        axt.text(0.02, 0.04, 'Xanh lá: GT (xe đang xét đậm)   ' + ('Đỏ: CTRL' if name == 'ctrl' else 'Xanh dương: bản cải tiến') + '   Xám: điểm LiDAR',
                  fontsize=8, color='#444')
         fig.savefig(fn); plt.close(fig)
     print('xong', name, p.part)

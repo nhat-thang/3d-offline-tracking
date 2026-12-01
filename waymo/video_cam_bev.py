@@ -28,9 +28,9 @@ F = lambda s, b=False: ImageFont.truetype(FONTB if b else FONT, s)
 CAMS = [(2, 'TRƯỚC-TRÁI'), (1, 'TRƯỚC'), (3, 'TRƯỚC-PHẢI'), (4, 'BÊN TRÁI'), (5, 'BÊN PHẢI')]  # camera_name cua Waymo
 GREEN, RED, BLUE, GREY = (40, 190, 60), (220, 40, 40), (40, 120, 230), (150, 150, 150)
 MAU = {'ctrl': RED, 'ours': BLUE}
-TEN = {'ctrl': 'CTRL (refine không TTA + empty-box removal)', 'ours': 'Bản đề xuất (track linking + smoothing → refine CTRL không TTA + empty-box removal)'}
-TIEU = {'sua_duoc': 'Bản đề xuất sửa được lỗi của CTRL', 'sua_duoc_dien_hinh': 'Bản đề xuất sửa được lỗi của CTRL (điển hình, sát threshold IoU 0,7)',
-        'lam_sai': 'Bản đề xuất làm sai chỗ CTRL đúng'}
+TEN = {'ctrl': 'CTRL (refine không TTA + empty-box removal)', 'ours': 'Bản cải tiến (track linking + smoothing → refine CTRL không TTA + empty-box removal)'}
+TIEU = {'sua_duoc': 'Bản cải tiến sửa được lỗi của CTRL', 'sua_duoc_dien_hinh': 'Bản cải tiến sửa được lỗi của CTRL (điển hình, sát threshold IoU 0,7)',
+        'lam_sai': 'Bản cải tiến làm sai chỗ CTRL đúng'}
 W, H = 1760, 790          # khung video
 CW, CH1, CH2 = 400, 267, 185  # o camera: hang tren 1920x1280 -> 400x267, hang duoi 1920x886 -> 400x185
 BEV = 540
@@ -146,7 +146,7 @@ def render(name):
         for k, cc in enumerate(bar): d.rectangle([20 + k * bw, y0, 20 + (k + 1) * bw, y0 + 22], fill=cc)
         d.line([20 + fi * bw, y0 - 4, 20 + fi * bw, y0 + 26], fill=(0, 0, 0), width=3)
         for s_ in range(0, int(T) + 1, 5): d.text((20 + s_ * fps * bw, y0 + 26), f'{s_}s', fill=(60, 60, 60), font=F(11))
-        d.text((20, y0 - 18), 'Thanh thời gian: xanh = đoạn bản đề xuất sửa được lỗi của CTRL, đỏ = đoạn bản đề xuất làm sai, xám = thẻ tiêu đề; vạch đen = vị trí hiện tại',
+        d.text((20, y0 - 18), 'Thanh thời gian: xanh = đoạn bản cải tiến sửa được lỗi của CTRL, đỏ = đoạn bản cải tiến làm sai, xám = thẻ tiêu đề; vạch đen = vị trí hiện tại',
                fill=(60, 60, 60), font=F(12))
         if 'card' in e:
             cs = cases[e['card']]
@@ -254,7 +254,7 @@ def render(name):
         # chu thich
         lx = 20 + ZW + 10 + Z + 20
         for n_, line in enumerate(['Chú thích', 'Xanh lá: GT, xe đang xét nét đậm',
-                                   ('Đỏ: CTRL' if name == 'ctrl' else 'Xanh dương: bản đề xuất') + ', box khớp xe đang xét nét đậm',
+                                   ('Đỏ: CTRL' if name == 'ctrl' else 'Xanh dương: bản cải tiến') + ', box khớp xe đang xét nét đậm',
                                    'Box 3D chiếu lên ảnh bằng intrinsic + extrinsic', 'của từng camera (bỏ qua méo ống kính)',
                                    'Hai đường chéo trên box = mặt đầu xe', 'BEV: điểm LiDAR (xám), xe tự lái = tam giác trắng',
                                    'Đúng = IoU 3D với GT ≥ 0,7 và heading error < 30°']):
