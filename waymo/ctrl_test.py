@@ -9,7 +9,7 @@ def fromfile(*a, **k):
     if tta:  # Track TTA dung nhu cac dong tac gia de comment trong config
         c.data.test.pipeline = c.tta_pipeline
         c.model.test_cfg.tta = dict(merge='weighted')
-    if os.environ.get('PROPOSALS'): c.data.test.tracklet_proposals_file = os.environ['PROPOSALS']  # track dau vao khac (vd. ban de xuat)
+    if os.environ.get('PROPOSALS'): c.data.test.tracklet_proposals_file = os.environ['PROPOSALS']  # track dau vao khac (vd. ban cai tien)
     c.data.test.samples_per_gpu = bs; c.data.samples_per_gpu = bs; c.data.workers_per_gpu = 2
     print('TTA:', bool(tta), '| batch:', bs, '| proposals:', c.data.test.tracklet_proposals_file)
     return c

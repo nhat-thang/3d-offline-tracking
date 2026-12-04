@@ -1,5 +1,5 @@
 #!/bin/bash
-# Dua ket qua cua phuong phap de xuat (ours.bin, tu ours_waymo.py) qua DUNG cac buoc sau tracker cua CTRL:
+# Dua ket qua cua phuong phap cai tien (ours.bin, tu ours_waymo.py) qua DUNG cac buoc sau tracker cua CTRL:
 # keo dai ve qua khu -> cat diem theo track -> refine bang checkpoint CTRL (khong TTA) -> xoa box rong.
 # Chay trong image ctrl_env2 (giong run_ctrl.sh). Dung: bash run_ours_refine.sh [ten=ours]
 set -o pipefail

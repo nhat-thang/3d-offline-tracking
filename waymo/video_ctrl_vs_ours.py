@@ -1,10 +1,10 @@
-"""Video so sanh CTRL va phuong phap de xuat tren cac ca cu the (Waymo, lop xe, 8 chuoi).
+"""Video so sanh CTRL va phuong phap cai tien tren cac ca cu the (Waymo, lop xe, 8 chuoi).
 
 Hai video co CUNG dong thoi gian (cung ca, cung frame, cung thu tu), chi khac lop box:
   video_ctrl.mp4 : diem LiDAR + GT (xanh la) + box CTRL sau refine (do)
-  video_ours.mp4 : diem LiDAR + GT (xanh la) + box ban de xuat sau refine (xanh duong)
+  video_ours.mp4 : diem LiDAR + GT (xanh la) + box ban cai tien sau refine (xanh duong)
 Moi khung ghi IoU voi GT, lech huong, trang thai DUNG/SAI (dung = IoU 3D >= 0,7 va lech huong < 30 do, giong
-analyze_ctrl_errors.py). Video ban de xuat co dai bao "SUA DUOC" (CTRL sai, ban dung) va "LAM SAI" (CTRL dung, ban sai);
+analyze_ctrl_errors.py). Video ban cai tien co dai bao "SUA DUOC" (CTRL sai, ban dung) va "LAM SAI" (CTRL dung, ban sai);
 thanh thoi gian o duoi danh dau doan sua duoc (xanh) / lam sai (do) cua ca video. File moc_thoi_gian.md ghi giay cu the.
 
 Cac buoc (moi buoc chay rieng duoc):

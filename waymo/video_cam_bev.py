@@ -1,9 +1,9 @@
-"""Video 5 camera + BEV LiDAR so sanh CTRL va phuong phap de xuat (Waymo, lop xe), cung cac ca va cung dong thoi gian
+"""Video 5 camera + BEV LiDAR so sanh CTRL va phuong phap cai tien (Waymo, lop xe), cung cac ca va cung dong thoi gian
 voi video_ctrl_vs_ours.py (doc plan.json cua no). Box 3D duoc chieu len anh camera bang thong so camera cua Waymo v2:
   extrinsic (camera -> he toa do xe, ma tran 4x4) va intrinsic (f_u, f_v, c_u, c_v); he toa do camera Waymo:
   x huong ve truoc, y sang trai, z len tren -> u = c_u - f_u * y / x, v = c_v - f_v * z / x (bo qua meo ong kinh).
 Hang tren: truoc-trai, truoc, truoc-phai; hang duoi: ben trai, ben phai, bang thong tin; ben phai: BEV quanh xe tu lai.
-  GT: xanh la (xe dang xet dam)   CTRL: do   ban de xuat: xanh duong   diem LiDAR: trang (BEV)
+  GT: xanh la (xe dang xet dam)   CTRL: do   ban cai tien: xanh duong   diem LiDAR: trang (BEV)
 Chi can numpy, pandas, pyarrow, Pillow, ffmpeg.
 
 Chay: python waymo/video_cam_bev.py --npz offline/results/waymo/subset8/npz --video_dir offline/results/waymo/subset8/video

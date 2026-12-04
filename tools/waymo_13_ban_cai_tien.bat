@@ -1,5 +1,5 @@
 @echo off
-REM Buoc C.1: dua ket qua ban de xuat (ours.bin) qua keo dai + cat diem + refine CTRL (GPU), roi cham ca ban de xuat va CTRL o tung giai doan tren 8 chuoi.
+REM Buoc C.1: dua ket qua ban cai tien (ours.bin) qua keo dai + cat diem + refine CTRL (GPU), roi cham ca ban cai tien va CTRL o tung giai doan tren 8 chuoi.
 REM Log: tools\waymo_13.log
 cd /d %~dp0..
 set D=%cd%\data\waymo

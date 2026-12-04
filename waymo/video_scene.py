@@ -1,6 +1,6 @@
 """Video tron mot canh Waymo (khoang 20 s, 10 khung/giay = thoi gian that) cho mot mo hinh: 5 camera + BEV LiDAR.
 Khong chu thich, khong danh dau xe nao; chi co dong ho (giay trong canh) va ID track canh moi box de tra cuu.
-  GT: xanh la   CTRL: do   ban de xuat: xanh duong   diem LiDAR: xam/trang (BEV)
+  GT: xanh la   CTRL: do   ban cai tien: xanh duong   diem LiDAR: xam/trang (BEV)
   Tren BEV, doan thang tu tam box ra mat truoc = huong dau xe.
 Mot box du doan chi duoc ve khi score >= 0,3.
 

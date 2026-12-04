@@ -1,4 +1,4 @@
-"""Phuong phap de xuat (Ours_v2 tren nuScenes) chuyen sang Waymo, lop xe:
+"""Phuong phap cai tien (Ours_v2 tren nuScenes) chuyen sang Waymo, lop xe:
   (a) noi track bi dut hai chieu (re-association) + (d) lam muot ca track (kich thuoc chung, sua lat huong kieu 'vote',
   lam muot vi tri). Giu nguyen y tuong va gia tri tham so da chon tren nuScenes; chi doi cac tham so tinh theo SO BOX
   sang GIAY (nuScenes 2 Hz -> Waymo 10 Hz), KHONG chinh lai tham so tren du lieu Waymo.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Cham ban de xuat va CTRL o tung giai doan tren 8 chuoi (vehicle). Chay trong image waymo_eval, thu muc /repro.
+# Cham ban cai tien va CTRL o tung giai doan tren 8 chuoi (vehicle). Chay trong image waymo_eval, thu muc /repro.
 G=data/waymo/v2/validation/lidar_box; C=waymo/subset8.txt; O=offline/results/waymo/subset8; mkdir -p $O
 K=data/waymo/ctrl_work; T=$K/mot_results/waymo/validation/immortal_fsd/bin; U=$K/ours
 for x in "ctrl_tracker:$T/pred_merged.bin" "ours:$U/ours.bin" \

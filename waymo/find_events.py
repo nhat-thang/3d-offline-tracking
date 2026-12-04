@@ -1,4 +1,4 @@
-"""Tim cac doan (su kien) trong mot canh Waymo ma CTRL sai con ban de xuat dung (va nguoc lai), theo tung xe GT.
+"""Tim cac doan (su kien) trong mot canh Waymo ma CTRL sai con ban cai tien dung (va nguoc lai), theo tung xe GT.
 Dung = co box (score >= 0,3, tam cach GT <= 4 m) voi IoU 3D >= 0,7 va lech huong < 30 do.
 Su kien = chuoi >= min_len frame lien tiep (cho phep ho 1 frame) cung mot xe GT.
 Nguyen nhan loi CTRL o doan do: lat_huong (lech > 150 do), thieu_box, sai_kich_thuoc, lech_vi_tri.

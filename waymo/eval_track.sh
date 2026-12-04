@@ -1,5 +1,5 @@
 #!/bin/bash
-# Cham metric tracking kieu Waymo (MOTA, mismatch...) cho CTRL va ban de xuat o tung giai doan tren 8 chuoi (vehicle).
+# Cham metric tracking kieu Waymo (MOTA, mismatch...) cho CTRL va ban cai tien o tung giai doan tren 8 chuoi (vehicle).
 # Chay trong image waymo_eval, thu muc /repro.
 G=data/waymo/v2/validation/lidar_box; C=waymo/subset8.txt; O=offline/results/waymo/subset8/tracking; mkdir -p $O
 R=data/waymo/ctrl_release; K=data/waymo/ctrl_work; T=$K/mot_results/waymo/validation/immortal_fsd/bin; U=$K/ours
