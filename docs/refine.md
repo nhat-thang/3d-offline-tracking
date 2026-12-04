@@ -26,7 +26,7 @@ Script: `offline/refine/make_dataset.py` (chạy theo 3 phần `--chunk i --nchu
 2. **Dọc track:** 4 khối Conv1D giãn (dilation 1, 2, 4, 8), d = 128.
 3. **Ba đầu ra:** chỉnh box (dx, dy, dz, dlog w/l/h, sin, cos); logit real box/giả; logit track thật/giả. Hai logit được cộng vào logit của score gốc; các đầu ra khởi tạo bằng 0, nên lúc đầu model trả lại đúng box và score gốc.
 4. **Loss:** SmoothL1 (beta 0,2) cho phần chỉnh box, BCE cho box, BCE cho track có trọng số theo số box.
-5. **Tăng cường dữ liệu:** bỏ ngẫu nhiên 0–80% điểm, nhiễu 2 cm, lật trục y.
+5. **Data augmentation:** bỏ ngẫu nhiên 0–80% điểm, nhiễu 2 cm, flip theo trục y.
 
 So với CTRL: không dùng Sparse UNet, không gộp điểm nhiều frame theo track, không gán nhãn theo TIoU, không TTA, không TCO.
 
@@ -34,7 +34,7 @@ So với CTRL: không dùng Sparse UNet, không gộp điểm nhiều frame theo
 
 - Train trên 75 scene dev, giữ 1/7 số scene để kiểm tra; 12–20 epoch, batch 32.
 - Chạy trong Docker `pytorch/pytorch:2.4.1-cuda12.1-cudnn9-runtime` (`tools/train_refine.bat`, `tools/train_refine2.bat`).
-- Ba bản: refine trên đầu ra B0, trên Ours (track linking + smoothing) và trên CTRLext (kéo dài hai chiều).
+- Ba bản: refine trên đầu ra của B0, của Ours (track processing) và của CTRLext (track extension hai chiều).
 
 Kết quả trên phần kiểm tra (bản B0, epoch tốt nhất 9; sau đó bắt đầu quá khớp):
 
@@ -53,10 +53,10 @@ Model học được cách chấm lại score, nhưng **không học được c�
 - `offline/refine/apply.py`: áp phần chỉnh box và đặt score của mọi box trong track bằng xác suất track thật (`--no_box`: chỉ đổi score).
 - `offline/refine/run_eval_all.sh` (qua `tools/eval_refine.bat`): chấm devkit cho mọi cấu hình, gom bảng vào `offline/results/refine/summary_test_<seed>.md`.
 
-Kết quả: xem [`RESULTS.md`](../RESULTS.md), mục 6. Tóm tắt: refine tăng AMOTA của B0 từ 0,685 lên 0,691, gần như toàn bộ nhờ chấm lại score (chỉ đổi score: 0,690); áp lên Ours thì không tăng thêm.
+Kết quả: [`RESULTS.md`](../RESULTS.md), mục 3.2. Tóm tắt: refine tăng AMOTA của B0 từ 0,685 lên 0,691, gần như toàn bộ nhờ chấm lại score (chỉ đổi score: 0,690); áp lên Ours thì không tăng thêm.
 
-## 5. Hạn chế và bước tiếp
+## 5. Hạn chế
 
-- Mới train 1 seed; `tools/run_seeds.bat` train thêm seed 1, 2 để kiểm tra độ ổn định.
-- Thử gộp sweep (20 Hz) để box có nhiều điểm hơn.
-- Refine chỉ đổi score theo cả track, không bỏ được từng box sai; có thể thêm lựa chọn bỏ box có xác suất real box thấp.
+- Kết quả mới có với một seed; `tools/run_seeds.bat` train thêm seed 1 và 2 để kiểm tra độ ổn định.
+- Chỉ dùng LiDAR keyframe (2 Hz); gộp sweep (20 Hz) sẽ cho mỗi box nhiều điểm hơn.
+- Refine đổi score theo cả track, chưa loại được từng box sai trong track.

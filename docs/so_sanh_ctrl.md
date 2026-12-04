@@ -1,46 +1,41 @@
-# So sánh các bước: CTRL và cách làm hiện tại
+# So sánh với CTRL
 
-## 1. Các bước của CTRL (arXiv 2304.12315)
+CTRL (arXiv 2304.12315) là pipeline auto-labeling offline trên Waymo, dùng làm baseline trong repo. Tài liệu này đối chiếu các bước của CTRL với cấu hình có thêm track processing.
 
-| Bước | Nội dung | Cần train |
+## 1. Các bước
+
+| Bước | CTRL | CTRL + track processing |
 |---|---|---|
-| 1. Detection | Detector FSD, dùng nhiều frame LiDAR | Có |
-| 2. Tracking xuôi | ImmortalTracker: giữ track khi vật bị che | Không |
-| 3. Kéo dài hai chiều | Kéo mọi track về quá khứ và tương lai: track > 100 frame kéo tới hết sequence, track ngắn hơn kéo thêm 20 frame | Không |
-| 4. Refine theo track | Mạng dùng point cloud của cả track: sửa box, loại box extension sai, chấm lại độ tin cậy | Có |
+| Detection | FSD, nhiều frame LiDAR | Giữ nguyên |
+| Tracking | ImmortalTracker-for-CTRL | Giữ nguyên |
+| Track processing | Không có | Track linking, shared size, heading-flip voting, position smoothing |
+| Track extension | Kéo dài track theo vận tốc: track dài hơn 100 frame kéo tới hết chuỗi, track ngắn hơn kéo thêm 20 frame | Giữ nguyên |
+| Refine | Mạng trên point cloud của cả track; sửa box, loại box extension sai, chấm lại score | Giữ nguyên checkpoint của tác giả |
+| Empty-box removal | Bỏ box không có điểm LiDAR | Giữ nguyên |
+| Track TTA | Lấy median kết quả refine qua các phép biến đổi track | Không dùng trong so sánh |
 
-Điều kiện chạy: GPU, trọng số FSD và refine (tác giả không công khai do license Waymo), point cloud Waymo khoảng 1 TB.
+Hai cấu hình dùng cùng file detection, cùng tracker và cùng checkpoint refine, nên chênh lệch điểm đến từ bước track processing.
 
-## 2. Cách làm hiện tại (không dùng refine)
+## 2. Lỗi mà mỗi bên xử lý
 
-| Bước | Nội dung | Trạng thái |
+| Lỗi | CTRL | Track processing |
 |---|---|---|
-| 1. Detection | CenterPoint (file do tác giả công bố, giữ cố định) | Có sẵn |
-| 2. Tracking xuôi | ImmortalTracker gốc = B0 | Xong |
-| 3a. Track linking bị cắt | Nối hai chiều, dùng frame trước và sau; chỉ áp cho xe | Xong (R1b) |
-| 3b. Kéo dài đầu/đuôi | Không dùng: thiếu refine thì box extension phần lớn sai | Đã thử, bỏ |
-| 3c. Smoothing cả track | Kích thước chung, sửa hướng lật, position smoothing | Xong (R3) |
-| 3d. Chấm lại độ tin cậy | Score mới cho cả track từ đặc trưng track (độ dài, score các frame, độ mượt, độ ổn định kích thước) | Đang làm |
-| 4. Refine | Không dùng | — |
+| Vật bị che, tracker mất detection | ImmortalTracker giữ track bằng box dự đoán | Không xử lý thêm |
+| Một vật bị chia thành nhiều track | Không xử lý | Track linking |
+| Thiếu box ở đầu và cuối đời vật | Track extension, refine lọc lại | Không xử lý |
+| Kích thước dao động giữa các frame | Refine sửa từng box | Shared size theo cả track |
+| Box quay ngược 180° | Refine không sửa được khi box đầu vào đã ngược; Track TTA giảm một phần | Heading-flip voting |
+| Vị trí rung do nhiễu | Refine sửa từng box dựa trên point cloud | Position smoothing theo thời gian |
+| Score sai, track nhiễu | Refine chấm lại score | Không xử lý |
 
-Điều kiện chạy: file kết quả detector, pose xe, timestamp; chạy trên CPU.
+Refine dự đoán phần chỉnh cho từng box từ box đầu vào và điểm LiDAR quanh box. Mạng không ép một kích thước chung cho cả track và không có cơ chế voting hướng giữa các frame. Trên 8 segment Waymo, 982 box sai của CTRL sau refine có box đầu vào ngược hướng; track processing sửa đúng 228 box trong nhóm này (phân tích: [`offline/notes/03_waymo_tai_lap_ctrl.md`](../offline/notes/03_waymo_tai_lap_ctrl.md)).
 
-## 3. Đối chiếu theo việc cần làm
+## 3. Yêu cầu
 
-| Việc | CTRL | Cách làm hiện tại |
+| | CTRL | Track processing |
 |---|---|---|
-| Giữ ID khi vật bị che | ImmortalTracker | ImmortalTracker |
-| Track bị cắt thành hai ID | Không xử lý | Nối hai chiều sau khi tracking |
-| Thiếu box ở đầu/cuối track | Kéo dài + refine lọc lại | Không xử lý |
-| Box lệch, heading flip, kích thước dao động | Refine sửa (dùng point cloud) | Smoothing theo luật |
-| Track nhiễu, độ tin cậy sai | Refine chấm lại | Chấm lại theo đặc trưng track |
-
-## 4. Ưu và nhược
-
-| | CTRL | Cách làm hiện tại |
-|---|---|---|
-| GPU, trọng số, point cloud | Cần | Không cần |
-| Độ chính xác box | Cao hơn (nhờ refine) | Thấp hơn, chỉ dựa trên box có sẵn |
-| Vật detector miss hoàn toàn | Lấy lại được một phần (kéo dài + refine) | Không lấy lại được |
-| Gộp track bị cắt | Không | Có |
-| Đổi detector | Phải train lại refine | Dùng ngay |
+| Dữ liệu train | Cần (label của Waymo) | Không cần |
+| GPU | Cần cho refine | Không cần |
+| Point cloud | Cần | Không cần; chỉ dùng box, score, pose |
+| Đổi detector | Nên train lại refine | Dùng ngay, tham số giữ nguyên |
+| Lấy lại vật detector bỏ sót hoàn toàn | Một phần, qua track extension và refine | Không |

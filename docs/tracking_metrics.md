@@ -141,16 +141,18 @@ Kết quả khớp với số evaluator in ra (0.6881). Trong 18.187 lỗi bị 
 
 ---
 
-## 6. Metric theo dõi cho phần tracking offline
+## 6. Metric tương ứng với từng bước xử lý sau tracker
 
-| Cải tiến | Metric theo dõi chính | Metric cần canh |
+| Bước | Metric phản ánh chính | Metric cần kiểm soát |
 |---|---|---|
-| Track linking bị cắt | IDS, FRAG, LGD | FP (link nhầm) |
-| Lấp đoạn bị che | FN, Recall, ML, LGD | FP |
-| Kéo dài đầu và đuôi track | TID, FN | FP, FAF |
-| Tổng thể | **AMOTA**, MOTA | toàn bộ bảng 4.2 |
+| Track linking | IDS, FRAG, LGD | FP (nối nhầm) |
+| Lấp khoảng trống trong track | FN, Recall, ML, LGD | FP |
+| Track extension | TID, FN | FP, FAF |
+| Shared size, heading flip fix | Không được nuScenes chấm; đo riêng bằng heading error và 1 − IoU kích thước | |
+| Position smoothing | AMOTP | |
+| Tổng thể | **AMOTA**, MOTA | Toàn bộ bảng 4.2 |
 
-Mọi phiên bản được chấm bằng cùng evaluator, cùng file detection (`detections/cp_val_noflip.json`) và cùng 150 scene. Kết quả ghi vào bảng theo dõi trong `RESULTS.md`.
+Mọi cấu hình được đánh giá bằng cùng evaluator, cùng file detection (`detections/cp_val_noflip.json`) và cùng tập scene.
 
 ## 7. Thí nghiệm: evaluator penalize từng kiểu lỗi thế nào
 
@@ -166,7 +168,7 @@ Lấy chính box GT (sau bộ lọc của evaluator) của 2 scene dev làm kế
 | Ngược hướng, sai kích thước | Quay 180°, kích thước ×1,5 | 1.000 | 0.000 | 1.000 | 1.000 | 0 | 0 | 0 | 0 |
 | ID switch giữa track | Nửa sau mỗi track (≥ 4 box) mang ID mới | 0.925 | 0.150 | 0.947 | 0.992 | 47 | 4 | 0 | 14 |
 | Bỏ 1 trong 2 frame | Xóa box ở frame lẻ (giữ box cuối) | 0.984 | 0.087 | 0.992 | 0.996 | 0 | 9 | 8 | 11 |
-| Kéo dài 2 frame | Thêm 2 box ở mỗi đầu track theo vận tốc | 0.927 | 0.000 | 0.923 | 1.000 | 0 | 0 | 80 | 0 |
+| Track extension 2 frame | Thêm 2 box ở mỗi đầu track theo vận tốc | 0.927 | 0.000 | 0.923 | 1.000 | 0 | 0 | 80 | 0 |
 | Track giả, score thấp | Mỗi track thêm một bản sao lệch 5 m, score 0,3 | 1.000 | 0.000 | 1.000 | 1.000 | 0 | 0 | 0 | 0 |
 | Track giả, score cao | Như trên, score 0,95 | 0.054 | 0.038 | 0.066 | 1.000 | 0 | 0 | 1.244 | 0 |
 | Mất 40% track | Bỏ ngẫu nhiên 40% số track | 0.555 | 0.890 | 0.576 | 0.576 | 0 | 2 | 0 | 410 |

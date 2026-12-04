@@ -1,8 +1,8 @@
-# Waymo: tái lập CTRL và chạy phương pháp cải tiến
+# Waymo: tái lập CTRL và track processing
 
-Kết quả và phân tích: [`offline/notes/03_waymo_tai_lap_ctrl.md`](../offline/notes/03_waymo_tai_lap_ctrl.md). Metric: [`docs/tracking_metrics.md`](../docs/tracking_metrics.md), mục 8.
+Thư mục này chứa các script tái lập pipeline CTRL trên Waymo Open Dataset (validation, vehicle), chạy track processing trên cùng đầu vào, evaluation và visualization. Kết quả: [`RESULTS.md`](../RESULTS.md), mục 2.2 và 3.1; phân tích chi tiết: [`offline/notes/03_waymo_tai_lap_ctrl.md`](../offline/notes/03_waymo_tai_lap_ctrl.md); định nghĩa metric: [`docs/tracking_metrics.md`](../docs/tracking_metrics.md), mục 8.
 
-Dữ liệu Waymo Open Dataset dùng theo giấy phép phi thương mại; dữ liệu, file kết quả và ảnh nằm trong `data/` và `offline/results/`, không đưa lên git. Mọi bước chạy trong Docker trên Windows qua các file `tools/waymo_*.bat` (chạy từ thư mục gốc của repo).
+Dữ liệu Waymo Open Dataset được dùng theo license phi thương mại. Dữ liệu, file kết quả, ảnh và video nằm trong `data/` và `offline/results/`, không có trong repo. Các bước chạy trong Docker qua các file `tools/waymo_*.bat`, từ thư mục gốc của repo.
 
 ## Môi trường
 
@@ -26,14 +26,17 @@ Dữ liệu Waymo Open Dataset dùng theo giấy phép phi thương mại; dữ 
 | 7 | `tools/waymo_7_tao_moi_truong_ctrl.bat` | Dựng image `ctrl_env` |
 | 8 | `tools/waymo_8_chuan_bi_tracker.bat` → `prep_immortal.py` | Chuẩn bị timestamp, pose, detection cho ImmortalTracker |
 | 9 | `tools/waymo_9_bo_sung_moi_truong.bat` | Dựng image `ctrl_env2` |
-| 10 | `tools/waymo_10_chay_ctrl.bat` → `run_ctrl.sh` | Bước B: tracker → kéo dài → point cropping → refine không TTA → refine Track TTA → empty-box removal (GPU) |
+| 10 | `tools/waymo_10_chay_ctrl.bat` → `run_ctrl.sh` | Bước B: tracker → track extension → point cropping → refine không TTA → refine Track TTA → empty-box removal (GPU) |
 | 10b | `tools/waymo_10b_tta_xoa_rong.bat` | Chỉ chạy refine Track TTA và empty-box removal |
 | 11 | `tools/waymo_11_cham_subset.bat` → `eval_subset.sh` | Chấm mọi kết quả trên các chuỗi trong `subset8.txt` |
 | 12 | `tools/waymo_12_so_box.bat` → `compare_boxes.py` | So từng box của bản chạy lại với kết quả chính thức |
-| 13 | `tools/waymo_13_ban_cai_tien.bat` → `run_ours_refine.sh`, `eval_ours.sh` | Bước C: đưa kết quả của phương pháp cải tiến qua kéo dài, point cropping, refine CTRL, empty-box removal; chấm cả hai bản ở từng giai đoạn |
-| 14 | `tools/waymo_14_cham_tracking.bat` → `eval_track.sh`, `eval_track.py` | Chấm metric tracking của Waymo (MOTA, MOTP, miss, ID switch, false positive) cho CTRL và phương pháp cải tiến |
+| 13 | `tools/waymo_13_ban_cai_tien.bat` → `run_ours_refine.sh`, `eval_ours.sh` | Bước C: đưa kết quả track processing qua track extension, point cropping, refine CTRL, empty-box removal; evaluation cả hai cấu hình ở từng giai đoạn |
+| 14 | `tools/waymo_14_cham_tracking.bat` → `eval_track.sh`, `eval_track.py` | Metric tracking của Waymo (MOTA, MOTP, miss, ID switch, false positive) cho CTRL và CTRL + track processing |
+| 15 | `tools/waymo_15_tai_camera.bat` → `tai_camera_cases.sh` | Tải ảnh camera và camera calibration cho các segment dùng trong video |
 
-`ours.bin` dùng ở bước 13 được tạo bằng `ours_waymo.py` (cần numpy, scipy, pandas và file proto Waymo):
+## Track processing
+
+`ours.bin` dùng ở bước 13 được tạo bằng `ours_waymo.py` (cần numpy, scipy, pandas và file proto Waymo). Box của tracker và FSD được xuất sang `.npz` trước:
 
 ```
 python waymo/export_boxes_npz.py --contexts waymo/subset8.txt --gt_dir data/waymo/v2/validation/lidar_box \
@@ -46,7 +49,9 @@ python waymo/ours_waymo.py --npz offline/results/waymo/subset8/npz --poses data/
     --out data/waymo/ctrl_work/ours/ours.bin --name ours
 ```
 
-## Phân tích lỗi và ảnh (chỉ cần numpy, scipy, matplotlib)
+## Phân tích lỗi và visualization
+
+Các script dưới đây chỉ cần numpy, scipy, matplotlib (video cần thêm ffmpeg).
 
 ```
 python waymo/analyze_ctrl_errors.py --npz offline/results/waymo/subset8/npz --out offline/results/waymo/subset8/loi_ctrl [--compare ours_refine]
@@ -54,14 +59,23 @@ python waymo/viz_ctrl_cases.py --npz offline/results/waymo/subset8/npz --cases o
     --kitti data/waymo/kitti_format --out offline/results/waymo/subset8/loi_ctrl/anh [--compare ours_refine]
 ```
 
-Mở `offline/results/waymo/subset8/loi_ctrl/anh/index.html` để xem.
+Kết quả xem tại `offline/results/waymo/subset8/loi_ctrl/anh/index.html`.
 
-## Các file khác
+| Script | Chức năng |
+|---|---|
+| `analyze_ctrl_errors.py` | Gán nguyên nhân cho từng box GT mà CTRL sai, so sánh với cấu hình khác |
+| `find_events.py` | Tìm các đoạn thời gian CTRL sai và track processing đúng (và ngược lại) theo từng xe GT |
+| `video_scene.py` | Video toàn segment cho một cấu hình: 3 camera trước, 2 camera bên, BEV LiDAR |
+| `video_cam_bev.py`, `video_ctrl_vs_ours.py` | Video so sánh hai cấu hình trên các trường hợp cụ thể |
+
+## File khác
 
 | File | Việc |
 |---|---|
-| `boxgeo.py` | IoU 3D, đọc `.npz`, đọc điểm LiDAR (dùng chung) |
-| `ctrl_test.py` | Gọi `tools/test.py` của SST với cấu hình sửa trong bộ nhớ (batch, Track TTA, file track đầu vào) |
+| `boxgeo.py` | IoU 3D, đọc `.npz`, đọc điểm LiDAR |
+| `eval_det.py`, `eval_track.py` | Evaluation AP/APH và MOTA bằng code chính thức của `waymo-open-dataset` |
+| `compare_boxes.py` | So từng box giữa hai file kết quả (không cần GT) |
+| `ctrl_test.py` | Gọi `tools/test.py` của SST với cấu hình chỉnh trong bộ nhớ (batch, Track TTA, file track đầu vào) |
 | `make_ctx2ts.py` | Tạo `context2timestamp.pkl` cho bước track extension |
 | `inspect_bin.py` | Xem nhanh một file `.bin` |
 | `subset8.txt` | 8 chuỗi validation đầu tiên theo thứ tự tên |

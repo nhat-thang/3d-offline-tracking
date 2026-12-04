@@ -1,22 +1,24 @@
-# Phân tích quy mô vấn đề trên B0 (11/11/2026)
+# Phân tích lỗi của B0 trên nuScenes val
 
-Script: `offline/scripts/analyze_b0.py analyze`.
-Cách phân tích giống evaluator: score theo trung bình cả track, threshold cho MOTA tốt nhất của từng class, ghép theo khoảng cách tâm ≤ 2 m, giữ cặp ghép cũ nếu còn trong 2 m.
-Kiểm chứng: tổng IDS = 383, FRAG = 425, FN = 19.133, **khớp chính xác** với evaluator.
+Mục tiêu: xác định loại lỗi chiếm phần lớn trong kết quả của ImmortalTracker (B0), để chọn bước xử lý sau tracker có tiềm năng cải thiện lớn nhất.
 
-## FN 19.133 chia theo vị trí trong đời vật
+## Phương pháp
 
-| Loại miss | Số box | Tỷ lệ | Bước offline liên quan |
+`offline/scripts/analyze_b0.py analyze` mô phỏng lại cách nuScenes evaluator tính lỗi: score của box được thay bằng score trung bình của cả track; mỗi class dùng threshold cho MOTA cao nhất; ghép box với GT theo khoảng cách tâm ≤ 2 m và giữ cặp ghép của frame trước nếu còn trong 2 m. Kết quả mô phỏng khớp chính xác với evaluator: IDS 383, FRAG 425, FN 19.133.
+
+## Phân bố false negative
+
+| Loại miss | Số box | Tỉ lệ | Bước xử lý liên quan |
 |---|---|---|---|
-| Vật **không được bám frame nào** (1.547 vật) | 14.432 | 75% | chấm lại score cả track |
-| Đầu đời vật (trước lần ghép đầu) | 2.706 | 14% | backward extension |
-| Cuối đời vật (sau lần ghép cuối) | 1.044 | 5% | kéo dài về tương lai |
-| Giữa track (425 khoảng = FRAG) | 951 | 5% | lấp đoạn bị che (evaluator đã tự linear interpolation) |
+| Vật không được ghép ở frame nào (1.547 vật) | 14.432 | 75% | Chấm lại score theo track |
+| Đầu đời vật, trước lần ghép đầu tiên | 2.706 | 14% | Backward track extension |
+| Cuối đời vật, sau lần ghép cuối cùng | 1.044 | 5% | Forward track extension |
+| Giữa track (425 khoảng trống, tương ứng FRAG) | 951 | 5% | Lấp khoảng trống (evaluator đã tự interpolation) |
 
-- IDS 383, xảy ra ở 326 vật (car 120, pedestrian 237).
-- Trong 1.547 vật không được bám: **1.371 vật thực ra có track bám theo** (phủ 11.216 box GT), nhưng score trung bình của track thấp hơn threshold nên cả track bị loại.
-  - Chỉ 369 trong số đó vượt threshold nếu bỏ các predicted box khi bị che (score ×0.01) khỏi trung bình.
-  - Vậy phần lớn là track có detection score thấp thật, không phải do predicted box kéo xuống.
+- IDS 383 xảy ra ở 326 vật (car 120, pedestrian 237).
+- Trong 1.547 vật không được ghép, 1.371 vật thực tế có track bám theo (11.216 box GT) nhưng score trung bình của track thấp hơn threshold nên cả track bị loại.
+- Nếu bỏ các box dự đoán khi bị che (score × 0,01) khỏi trung bình, chỉ 369 track trong số đó vượt threshold. Phần lớn các track này có detection score thấp thật.
 
 ## Kết luận
-Phần lớn lỗi nằm ở **score của track**, không nằm ở track linking hay lấp đoạn che. Hướng có tiềm năng lớn nhất là **chấm lại score cho cả track** (offline, dùng toàn bộ thông tin track). Kéo dài đầu và đuôi là hướng thứ hai. Track linking và lấp đoạn che có dư địa nhỏ.
+
+Phần lớn lỗi của B0 nằm ở score của track, không nằm ở track linking hay khoảng trống trong track. Trên nuScenes, chấm lại score theo track là hướng có tiềm năng lớn nhất; track extension đứng thứ hai; track linking và lấp khoảng trống có tác động nhỏ lên metric. Kết quả của refine rút gọn (tăng AMOTA chủ yếu nhờ chấm lại score, [`RESULTS.md`](../../RESULTS.md), mục 3.2) phù hợp với phân tích này.

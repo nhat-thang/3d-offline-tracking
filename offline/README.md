@@ -1,53 +1,48 @@
-# offline/: xử lý offline trên track
+# offline/: track processing và phân tích trên nuScenes
 
-Đầu vào là kết quả tracking của ImmortalTracker (`baseline_B0/results.json`, không có trong repo; tạo bằng `repro/`). Mọi lệnh chạy từ thư mục gốc.
-
-## Chia dữ liệu
-
-150 scene val chia xen kẽ theo tên (`split_dev_test.json`): 75 scene **dev** để thử nghiệm và chỉnh tham số, 75 scene **test** chỉ dùng cho báo cáo cuối.
-
-## Script chính
-
-| Script | Việc |
-|---|---|
-| `scripts/common.py` | Hàm dùng chung: đọc/ghi `results.json` theo track, chia dev/test |
-| `scripts/baselines.py` | B1 (linear interpolation), B2 (kéo dài hai chiều kiểu CTRL) |
-| `scripts/pipeline.py` | Các bước offline cộng dồn: track linking hai chiều, kéo dài có điều kiện, smoothing track |
-| `scripts/eval_split.py` | Chấm điểm nuScenes trên dev hoặc test |
-| `scripts/measure_tracking.py` | Đo không lọc threshold: recall, miss đầu/giữa/cuối track, ID switch, box trùng, sai số tâm |
+Đầu vào là kết quả tracking của ImmortalTracker (`baseline_B0/results.json`, tạo bằng `repro/`). Các lệnh chạy từ thư mục gốc của repo. 150 scene val được chia thành 75 scene dev và 75 scene test theo `split_dev_test.json`.
 
 ```bash
-python offline/scripts/pipeline.py R3 dev            # tạo offline/results/R3/results_dev.json
-bash offline/run_eval.sh R3 dev                      # chấm điểm nuScenes trên dev
-python offline/scripts/measure_tracking.py offline/results/R3/results_dev.json dev R3
+python offline/scripts/pipeline.py R3 test --tag Ours_v2 --skip_cls pedestrian --min_link_score 0.15 --flip_mode vote
+bash offline/run_eval.sh Ours_v2 test
 ```
 
-## Script phân tích
+## Track processing và evaluation
 
-| Script | Việc |
+| Script | Chức năng |
 |---|---|
-| `scripts/analyze_b0.py` | Phân tích lỗi của B0 ở threshold evaluator chọn |
-| `scripts/diag_switch.py` | Phân loại nguyên nhân ID switch |
-| `scripts/link_precision.py` | Tỉ lệ track linking đúng, đối chiếu GT |
-| `scripts/analyze_ext.py` | Tỉ lệ box extension trùng vật thật |
-| `scripts/check_yaw_size.py` | Sai số hướng và kích thước box so với GT |
-| `scripts/diag_smooth.py` | Đo bước smoothing sửa đúng/làm sai: heading flip (tách xe lùi), rẽ gắt, kích thước trailer/bus |
-| `scripts/metric_experiments.py` | Thí nghiệm evaluator penalize từng kiểu lỗi (xem docs/tracking_metrics.md, mục 7) |
-| `scripts/lidar_check_mini.py` | Đếm điểm LiDAR trong box extension (2 scene có LiDAR trong nuScenes mini) |
-| `scripts/find_cases_mini.py` | Tìm thời điểm minh họa trong 2 scene mini |
+| `scripts/common.py` | Đọc và ghi `results.json` theo track, chia dev/test |
+| `scripts/pipeline.py` | Track processing: track linking (`R1`), track extension có điều kiện (`R2`), shared size, heading flip fix và position smoothing (`R3`) |
+| `scripts/baselines.py` | B1 (linear interpolation), B2 (track extension hai chiều kiểu CTRL) |
+| `scripts/eval_split.py`, `run_eval.sh`, `run_dev_eval.sh` | Evaluation bằng nuscenes-devkit trên dev hoặc test |
+| `scripts/measure_tracking.py` | Metric không phụ thuộc threshold: recall, miss đầu/giữa/cuối track, ID switch, box trùng, sai số tâm |
 
-## Trực quan hóa
+## Phân tích
+
+| Script | Chức năng |
+|---|---|
+| `scripts/analyze_b0.py` | Phân bố lỗi của B0 tại threshold của evaluator |
+| `scripts/diag_switch.py` | Phân loại nguyên nhân ID switch |
+| `scripts/link_precision.py` | Link precision của track linking, đối chiếu GT |
+| `scripts/analyze_ext.py` | Tỉ lệ box extension trùng vật thật |
+| `scripts/check_yaw_size.py` | Sai số heading và kích thước so với GT |
+| `scripts/diag_smooth.py` | Số box được sửa đúng và bị làm sai bởi smoothing: heading flip (tách xe đang lùi), rẽ gắt, kích thước trailer/bus |
+| `scripts/metric_experiments.py`, `scripts/run_metric_experiments.sh` | Thí nghiệm cách evaluator penalize từng loại lỗi |
+| `scripts/check_lidar_coords.py` | Kiểm tra phép đổi tọa độ LiDAR bằng `num_lidar_pts` |
+| `scripts/lidar_check_mini.py`, `scripts/find_cases_mini.py` | Phân tích trên 2 scene có LiDAR của nuScenes mini |
+
+## Visualization
 
 | Script | Đầu ra |
 |---|---|
-| `scripts/viz_b0.py`, `scripts/viz_ctrl_cases.py` | Trang HTML nhìn từ trên xuống, có điểm LiDAR và GT |
-| `scripts/render_video.py`, `scripts/render_ctrl_cases.py` | Video 6 camera + LiDAR nhìn từ trên xuống (cần nuScenes mini) |
-| `scripts/render_compare.py` | Video so sánh hai cấu hình trên cùng scene, màu theo ID track, GT màu xám |
+| `scripts/viz_b0.py`, `scripts/viz_ctrl_cases.py` | Trang HTML BEV có điểm LiDAR và GT |
+| `scripts/render_video.py`, `scripts/render_ctrl_cases.py` | Video 6 camera + LiDAR BEV (cần nuScenes mini) |
+| `scripts/render_compare.py` | Video so sánh hai cấu hình trên cùng scene, màu theo track ID |
 
-## Khác
+## Refine rút gọn
 
-- `run_eval.sh`, `run_dev_eval.sh`: chấm điểm trong Docker.
-- `download_val_lidar.sh`, `val_lidar_files.txt`: tải point cloud LiDAR keyframe của tập val từ bản công khai của nuScenes.
-- `notes/`: ghi chú phân tích.
-- Kết quả ghi vào `offline/results/` (không đưa lên repo).
-- `refine/`: refine rút gọn trên LiDAR keyframe (tạo dữ liệu, model, train, áp kết quả, chấm điểm), xem `docs/refine.md`.
+`refine/` gồm tạo dữ liệu, model, train, dự đoán, áp kết quả và evaluation cho refine rút gọn trên LiDAR keyframe; mô tả trong [`docs/refine.md`](../docs/refine.md). LiDAR keyframe của tập val được tải bằng `download_val_lidar_resume.sh` (danh sách file: `val_lidar_files.txt`).
+
+## Phân tích chi tiết
+
+[`notes/`](notes/): phân tích lỗi của B0, luật heading flip, tái lập CTRL trên Waymo. Kết quả chạy được ghi vào `offline/results/`, không có trong repo.
